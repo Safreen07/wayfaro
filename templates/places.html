@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nearby Places</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #11998e, #38ef7d); color: #fff; text-align: center; min-height: 100vh; }
+        nav { background: rgba(255,255,255,0.15); padding: 15px; position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px); }
+        nav a { text-decoration: none; color: #fff; margin: 0 15px; font-weight: bold; padding: 8px 16px; border-radius: 20px; transition: 0.3s; }
+        nav a:hover { background: #fff; color: #11998e; }
+        h1 { margin-top: 30px; font-size: 2.8rem; }
+        h2 { margin-top: 30px; font-size: 2rem; }
+        .container { background: rgba(255,255,255,0.2); padding: 25px; border-radius: 15px; display: inline-block; margin-top: 25px; }
+        form { text-align: left; }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        select, input, button { padding: 10px; margin: 8px 0 15px; border-radius: 8px; border: none; width: 100%; box-sizing: border-box; font-size: 1rem; }
+        button { background: #006d47; color: white; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #004d33; transform: scale(1.05); }
+        .location-choice button { font-size: 1.2rem; padding: 15px 30px; margin: 10px; width: auto; }
+        ul { list-style-type: none; padding: 0; margin-top: 20px; }
+        li { background: rgba(255,255,255,0.15); margin: 10px auto; padding: 15px; border-radius: 12px; max-width: 600px; text-align: left; transition: 0.3s; }
+        li:hover { background: rgba(255,255,255,0.25); transform: scale(1.02); }
+        li a { color: #ffeb3b; font-weight: bold; text-decoration: none; }
+        li a:hover { text-decoration: underline; }
+        .flash { padding: 1em; margin: 1em auto; border: 1px solid #d4edda; background-color: #d4edda; color: #155724; border-radius: 5px; max-width: 600px; }
+        .flash.error { background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+    </style>
+    <script>
+        // --- CHANGE 1: Get user's location on page load ---
+        let userLat = null, userLng = null;
+        let hasUserLocation = false;
+
+        window.onload = function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLat = position.coords.latitude;
+                        userLng = position.coords.longitude;
+                        hasUserLocation = true;
+                        console.log("User location captured:", userLat, userLng);
+                    },
+                    () => {
+                        console.warn("User denied location access. Distance will be from search center.");
+                    }
+                );
+            }
+        };
+        // --- END CHANGE 1 ---
+
+        function showPositionAndSubmit(position) {
+            // This function is for "Use My Current Location"
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            
+            // Set BOTH search and user location to the current location
+            document.getElementById("lat").value = lat;
+            document.getElementById("lng").value = lng;
+            document.getElementById("user_lat").value = lat; // Also set user_lat
+            document.getElementById("user_lng").value = lng; // Also set user_lng
+
+            document.getElementById("search-container").style.display = "block";
+            document.getElementById("location-choice-container").style.display = "none";
+        }
+        
+        function useCurrentLocation() {
+            if (hasUserLocation) {
+                 // If we already have the location, use it right away
+                showPositionAndSubmit({ coords: { latitude: userLat, longitude: userLng } });
+            } else if (navigator.geolocation) {
+                // Otherwise, ask for it again
+                navigator.geolocation.getCurrentPosition(showPositionAndSubmit, () => {
+                    alert("Could not get your location. Please allow location access.");
+                });
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+
+        function useMangaloreLocation() {
+            // Set the SEARCH location to Mangalore
+            document.getElementById("lat").value = "{{ mangalore_lat }}";
+            document.getElementById("lng").value = "{{ mangalore_lng }}";
+
+            // --- CHANGE 2: Set the DISTANCE ORIGIN to the user's actual location ---
+            if (hasUserLocation) {
+                document.getElementById("user_lat").value = userLat;
+                document.getElementById("user_lng").value = userLng;
+            }
+            // If location was denied, user_lat/lng will be empty, and the backend will handle it.
+            // --- END CHANGE 2 ---
+
+            document.getElementById("search-container").style.display = "block";
+            document.getElementById("location-choice-container").style.display = "none";
+        }
+
+        function toggleCustomInput(value) {
+            const customInput = document.getElementById("custom_place_type");
+            customInput.style.display = value === "custom" ? "block" : "none";
+        }
+
+        async function updateDistances() {
+            const travelMode = document.getElementById("travel_mode").value;
+            const lat = userLat || document.getElementById("user_lat").value || document.getElementById("lat").value;
+            const lng = userLng || document.getElementById("user_lng").value || document.getElementById("lng").value;
+            
+            if (!lat || !lng) return;
+
+            const placeElements = document.querySelectorAll(".place-item");
+            for (const li of placeElements) {
+                const placeLat = li.dataset.lat;
+                const placeLng = li.dataset.lng;
+                
+                if (!placeLat || !placeLng) continue;
+
+                const res = await fetch("/distance_info", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user_lat: lat, user_lng: lng,
+                        place_lat: placeLat, place_lng: placeLng,
+                        mode: travelMode
+                    })
+                });
+                const data = await res.json();
+                li.querySelector(".distance").innerText = data.distance;
+                li.querySelector(".duration").innerText = data.duration;
+            }
+        }
+    </script>
+</head>
+<body>
+    <nav>
+        <a href="/">Home</a> | <a href="/feedback">Submit Feedback</a>
+    </nav>
+
+    <h1>Find Nearby Places</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div id="location-choice-container" class="container">
+        <h2>Choose Your Location</h2>
+        <div class="location-choice">
+            <button onclick="useCurrentLocation()">📍 Use My Current Location</button>
+            <button onclick="useMangaloreLocation()">🏙️ Explore Mangalore</button>
+        </div>
+    </div>
+    
+    <div id="search-container" class="container" style="display:none;">
+        <form method="POST">
+            <input type="hidden" id="lat" name="lat">
+            <input type="hidden" id="lng" name="lng">
+
+            <input type="hidden" id="user_lat" name="user_lat">
+            <input type="hidden" id="user_lng" name="user_lng">
+            <label>Choose Type:</label>
+            <select name="place_type" onchange="toggleCustomInput(this.value)">
+                <option value="restaurant">Restaurant</option>
+                <option value="cafe">Cafe</option>
+                <option value="hindu_temple">Temple</option>
+                <option value="church">Church</option>
+                <option value="mosque">Mosque</option>
+                <option value="lodging">Hotel</option>
+                <option value="shopping_mall">Mall</option>
+                <option value="hospital">Hospital</option>
+                <option value="park">Park</option>
+                <option value="custom">Other...</option>
+            </select>
+            <input type="text" id="custom_place_type" name="custom_place_type" placeholder="e.g., beach, museum" style="display:none;">
+
+            <label>Travel Mode:</label>
+            <select id="travel_mode" name="travel_mode" onchange="updateDistances()">
+                <option value="DRIVE">Car / Driving</option>
+                <option value="WALK">Walking</option>
+                <option value="BICYCLE">Bicycle</option>
+                <option value="TRANSIT">Public Transit</option>
+            </select>
+            
+            <label for="preference">Recommendation Preference:</label>
+            <select id="preference" name="preference">
+                <option value="rating">Highest Rated</option>
+                <option value="closest">Closest</option>
+            </select>
+
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    {% set seen_ids = [] %}
+
+    {% if recommended %}
+        <h2>✨ Recommended for You ({{ preference }})</h2>
+        <ul>
+        {% for r in recommended %}
+            {% if r.place_id not in seen_ids %}
+                {% set _ = seen_ids.append(r.place_id) %}
+                <li class="place-item" data-id="{{ r.place_id }}" data-lat="{{ r.lat }}" data-lng="{{ r.lng }}">
+                    <b><a href="/place/{{ r.place_id }}">{{ r.name }}</a></b> - ⭐ {{ r.rating }} <br>
+                    📍 Distance: <span class="distance">{{ r.distance }}</span> | ⏳ Duration: <span class="duration">{{ r.duration }}</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if places %}
+        <h2>📍 All Nearby {{ place_type|capitalize }} in Mangalore</h2>
+        <ul>
+        {% for place in places %}
+            {% if place.place_id not in seen_ids %}
+                {% set _ = seen_ids.append(place.place_id) %}
+                <li class="place-item" data-id="{{ place.place_id }}" data-lat="{{ place.lat }}" data-lng="{{ place.lng }}">
+                    <b><a href="/place/{{ place.place_id }}">{{ place.name }}</a></b> - ⭐ {{ place.rating }} <br>
+                    📍 Distance: <span class="distance">{{ place.distance }}</span> | ⏳ Duration: <span class="duration">{{ place.duration }}</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>

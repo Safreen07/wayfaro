@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0;
+        }
+        
+        .container {
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            padding: 25px 20px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .place-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .basic-info {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .info-item i {
+            color: var(--primary);
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 25px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .not-available {
+            color: var(--gray);
+            font-style: italic;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .festival-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .festival-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .festival-name {
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .festival-details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .review-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .review-author {
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .rating {
+            color: #f39c12;
+            margin-bottom: 10px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: var(--light);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        @media (max-width: 768px) {
+            .place-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .nav-links {
+                margin-top: 15px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .basic-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .festival-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <h2><i class="fas fa-map-marker-alt"></i> TravelExplorer</h2>
+            </div>
+            <div class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Home</a>
+                <a href="/places"><i class="fas fa-arrow-left"></i> Back to Places</a>
+                <a href="/feedback"><i class="fas fa-comment"></i> Submit Feedback</a>
+            </div>
+        </nav>
+        
+        <h1>{{ details.name }}</h1>
+        <div class="tags">
+            <span class="tag"><i class="fas fa-star"></i> {{ details.rating or "N/A" }}</span>
+            <span class="tag"><i class="fas fa-map-pin"></i> {{ details.formatted_address.split(',')[0] or "N/A" }}</span>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="basic-info">
+            <div class="info-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <span><b>Address:</b> {{ details.formatted_address or "N/A" }}</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-star-half-alt"></i>
+                <span><b>Rating:</b> {{ details.rating or "N/A" }}</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-globe"></i>
+                <span><b>Website:</b> 
+                    {% if details.website %}
+                        <a href="{{ details.website }}" target="_blank">Visit Website</a>
+                    {% else %}
+                        <span class="not-available">Not Available</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        
+        <!-- Wikipedia Biography Section -->
+        <div class="card">
+            <h2><i class="fab fa-wikipedia-w"></i> About this Place</h2>
+            {% if wiki_summary %}
+                <p>{{ wiki_summary }}</p>
+                {% if wiki_url %}
+                    <div class="action-buttons">
+                        <a href="{{ wiki_url }}" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt"></i> Read more on Wikipedia
+                        </a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <p class="not-available">No Wikipedia information available.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Seasonal Festivals Section -->
+        <div class="card">
+            <h2><i class="fas fa-calendar-alt"></i> Seasonal Festivals Nearby</h2>
+            {% if festivals %}
+                <div class="festival-list">
+                    {% for f in festivals %}
+                        <div class="festival-item">
+                            <div class="festival-name">{{ f.name }}</div>
+                            <div class="festival-details">
+                                <i class="far fa-calendar"></i> {{ f.date }} <br>
+                                <i class="fas fa-map-marker-alt"></i> {{ f.location }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="not-available">No upcoming festivals found.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Reviews -->
+        <div class="card">
+            <h2><i class="fas fa-comments"></i> Reviews</h2>
+            {% if details.reviews %}
+                <div class="review-list">
+                    {% for r in details.reviews %}
+                        <div class="review-item">
+                            <div class="review-author">{{ r.author_name }}</div>
+                            <div class="rating">
+                                {% for i in range(5) %}
+                                    {% if i < r.rating %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <p>{{ r.text }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="not-available">No reviews available.</p>
+            {% endif %}
+        </div>
+        
+        <div class="action-buttons">
+            <a href="/feedback" class="btn btn-secondary">
+                <i class="fas fa-pencil-alt"></i> Write a Review
+            </a>
+            <a href="/places" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to All Places
+            </a>
+        </div>
+    </div>
+</body>
+</html>

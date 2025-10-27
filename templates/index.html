@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Travel Guide App</title>
+    <style>
+        /* 🔹 Background styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #fff;
+            text-align: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Heading Animation */
+        h1 {
+            font-size: 3rem;
+            margin-top: 50px;
+            animation: fadeInDown 2s ease;
+        }
+        p {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            animation: fadeInUp 2s ease;
+        }
+
+        /* Navbar */
+        nav { margin-top: 40px; }
+        nav a {
+            text-decoration: none;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 25px;
+            margin: 10px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        nav a:hover {
+            background: #fff;
+            color: #0078d7;
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        /* 🔹 New Profile Dropdown styles */
+        .profile-dropdown {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: inline-block;
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            object-fit: cover; /* Ensures the image covers the area without distortion */
+        }
+
+        .dropdown-content {
+            display: none; /* Hidden by default */
+            position: absolute;
+            right: 0;
+            background-color: #f9f9f9;
+            min-width: 150px; /* Adjusted width */
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1002;
+            border-radius: 8px;
+            padding: 5px 0; /* Adjusted padding */
+            color: #333; /* Text color for dropdown content */
+            text-align: left; /* Align text to the left */
+        }
+
+        .dropdown-content hr {
+            border: 0;
+            height: 1px;
+            background: #e0e0e0;
+            margin: 5px 0;
+        }
+
+        .dropdown-content a {
+            color: black;
+            padding: 10px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+            background: none; /* Override nav a styles */
+            margin: 0;
+            border-radius: 0;
+            box-shadow: none;
+            transition: background-color 0.2s;
+        }
+        
+        .dropdown-content a:first-of-type {
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        
+        .dropdown-content a:last-of-type {
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #ddd;
+            color: #0078d7; /* Keep the hover color consistent */
+            transform: none; /* Override nav a transform */
+            box-shadow: none; /* Override nav a box-shadow */
+        }
+
+        /* Class to show the dropdown */
+        .show {
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Floating bubbles */
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: rise 10s infinite ease-in;
+        }
+        @keyframes rise {
+            from { transform: translateY(0) scale(0.8); opacity: 0.5; }
+            to   { transform: translateY(-1200px) scale(1.2); opacity: 0; }
+        }
+
+        /* 🔹 Chatbot styles */
+        #chatbot-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #007bff;
+            color: white;
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        #chatbot-popup {
+            display: none;
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 320px;
+            height: 400px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        #chat-header {
+            background: #4facfe;
+            color: white;
+            padding: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 12px 12px 0 0;
+        }
+
+        #chat-body {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 14px;
+            color: black;
+        }
+
+        #chat-input {
+            display: flex;
+            border-top: 1px solid #ccc;
+        }
+
+        #user-message {
+            flex: 1;
+            border: none;
+            padding: 10px;
+        }
+
+        #send-btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-dropdown">
+        <img src="{{ user_image_url or url_for('static', filename='images/default-user.png') }}" alt="Profile" id="profile-pic-btn" class="profile-pic">
+        
+        <div id="profile-menu" class="dropdown-content">
+            <a href="/profile">Your Profile</a> 
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <h1>Welcome to Travel Guide App</h1>
+    <p>This will show nearby places, recommendations, history, and more.</p>
+
+    <nav>
+        <a href="/places">Explore Places</a>
+        <a href="/feedback">Submit Feedback</a>
+    </nav>
+
+    <div class="bubble" style="left:10%; animation-duration: 12s;"></div>
+    <div class="bubble" style="left:25%; animation-duration: 15s;"></div>
+    <div class="bubble" style="left:40%; animation-duration: 18s;"></div>
+    <div class="bubble" style="left:60%; animation-duration: 20s;"></div>
+    <div class="bubble" style="left:80%; animation-duration: 22s;"></div>
+
+    <div id="chatbot-btn">💬</div>
+
+    <div id="chatbot-popup">
+        <div id="chat-header">Travel Guide Bot <span id="close-btn">×</span></div>
+        <div id="chat-body"></div>
+        <div id="chat-input">
+            <input type="text" id="user-message" placeholder="Ask me anything..." />
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
